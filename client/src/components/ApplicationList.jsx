@@ -77,6 +77,11 @@ export function ApplicationList({
                   <div className="role-sub">
                     {app.role}
                     {app.compensation ? ` · ${app.compensation}` : ''}
+                    {app.notes && app.notes.length > 0 && (
+                      <div className="notes-preview" style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.25rem' }}>
+                        {app.notes.length > 50 ? app.notes.substring(0, 50) + '...' : app.notes}
+                      </div>
+                    )}
                   </div>
                 </td>
                 <td>

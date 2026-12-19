@@ -53,57 +53,72 @@ export function StatsDashboard({ stats = EMPTY_STATS }) {
 
   return (
     <section className="stats-section" aria-label="Application statistics">
-      <div className="stats-grid">
-        {cards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <div className="stat-card" key={card.label}>
-              <div className="stat-top">
-                <span>{card.label}</span>
-                <Icon size={16} aria-hidden="true" />
-              </div>
-              <div className="stat-value">{card.value}</div>
-              <div className="stat-sub">{card.sub}</div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="pipeline-card">
-        <div className="pipeline-header">
-          <strong>Pipeline Distribution</strong>
-          <div className="pipeline-metrics">
-            <span>
-              Interview Rate: <strong>{s.interviewRate}%</strong>
-            </span>
-            <span>
-              Selection Rate: <strong>{s.selectionRate}%</strong>
-            </span>
+      {total === 0 ? (
+        <div className="empty-state" role="note">
+          <p>
+            No applications tracked yet. Add an application to see statistics.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="stats-grid">
+            {cards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  className="stat-card"
+                  key={card.label}
+                  role="region"
+                  aria-label={`${card.label} : ${card.value}`}
+                >
+                  <div className="stat-top">
+                    <span>{card.label}</span>
+                    <Icon size={16} aria-hidden="true" />
+                  </div>
+                  <div className="stat-value">{card.value}</div>
+                  <div className="stat-sub">{card.sub}</div>
+                </div>
+              );
+            })}
           </div>
-        </div>
-        <div className="pipeline-bar" role="img" aria-label="Application status breakdown">
-          <div
-            className="pipeline-seg-applied"
-            style={{ width: pct(s.applied) }}
-            title={`Applied: ${s.applied}`}
-          />
-          <div
-            className="pipeline-seg-interview"
-            style={{ width: pct(s.interview) }}
-            title={`Interview: ${s.interview}`}
-          />
-          <div
-            className="pipeline-seg-selected"
-            style={{ width: pct(s.selected) }}
-            title={`Selected: ${s.selected}`}
-          />
-          <div
-            className="pipeline-seg-rejected"
-            style={{ width: pct(s.rejected) }}
-            title={`Rejected: ${s.rejected}`}
-          />
-        </div>
-      </div>
+
+          <div className="pipeline-card">
+            <div className="pipeline-header">
+              <strong>Pipeline Distribution</strong>
+              <div className="pipeline-metrics">
+                <span>
+                  Interview Rate: <strong>{s.interviewRate}%</strong>
+                </span>
+                <span>
+                  Selection Rate: <strong>{s.selectionRate}%</strong>
+                </span>
+              </div>
+            </div>
+            <div className="pipeline-bar" role="img" aria-label="Application status breakdown">
+              <div
+                className="pipeline-seg-applied"
+                style={{ width: pct(s.applied) }}
+                title={`Applied: ${s.applied}`}
+              />
+              <div
+                className="pipeline-seg-interview"
+                style={{ width: pct(s.interview) }}
+                title={`Interview: ${s.interview}`}
+              />
+              <div
+                className="pipeline-seg-selected"
+                style={{ width: pct(s.selected) }}
+                title={`Selected: ${s.selected}`}
+              />
+              <div
+                className="pipeline-seg-rejected"
+                style={{ width: pct(s.rejected) }}
+                title={`Rejected: ${s.rejected}`}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </section>
   );
 }

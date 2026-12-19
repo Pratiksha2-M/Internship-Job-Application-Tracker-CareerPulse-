@@ -153,19 +153,24 @@ npm run test:client
 
 ## Screenshots
 
-> Add screenshots of your running application in `docs/screenshots/` and link them below before pushing to GitHub:
-> - `docs/screenshots/auth.png` — Login & Registration view
-> - `docs/screenshots/dashboard.png` — Dashboard statistics & application pipeline
-> - `docs/screenshots/modal.png` — Add / Edit application modal
+### Login & Registration
+![Login and Registration](docs/screenshots/auth.png)
+
+### Application Dashboard & Statistics
+![Application Dashboard](docs/screenshots/dashboard.png)
+
+### Add / Edit Application Modal
+![Add Application Modal](docs/screenshots/modal.png)
 
 ---
 
 ## Code0 Extension Usage Log
 
-> **Important**: Document 3–5 tasks where you used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) directly in VS Code, including what Code0 helped with, what you verified yourself, and the final outcome.
+Documented tasks completed using the [CodeZero AI IDE (Code0) VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) (`OpenRouter · free`):
 
 | # | Task | What Code0 Helped With | What I Checked Myself | Final Result |
 |---|------|------------------------|-----------------------|--------------|
-| 1 | *(e.g., Add CSV export or notes preview)* | *(Describe prompt/suggestion from Code0)* | *(Describe edge cases, types, UI behavior checked)* | *(Merged / tested outcome)* |
-| 2 | *(e.g., Backend validation edge cases)* | *(Describe Code0 assistance)* | *(Verified via `npm run test:server`)* | *(Result)* |
-| 3 | *(e.g., UI accessibility / keyboard support)* | *(Describe Code0 assistance)* | *(Verified via browser & `npm run test:client`)* | *(Result)* |
+| 1 | Input validation review (`server/src/middleware/validate.js`) | Analyzed validation logic and edge cases across user and application payloads | Reviewed existing field validators (`validateRegisterInput`, `validateLoginInput`, `validateApplicationInput`) and backend API tests | Existing validation rules confirmed |
+| 2 | Application notes preview (`client/src/components/ApplicationList.jsx`) | Added `.notes-preview` under the role title displaying truncated `app.notes` (50 chars + `...`) when present | Checked JSX diff, conditional rendering for empty notes, and Vite production build | Notes preview renders cleanly in the table |
+| 3 | Delete confirmation unit test (`client/src/tests/App.test.jsx`) | Added the `deletes an application via DeleteConfirmModal` test case with mocked `POST` and `DELETE` responses | Ran `npm run test:client` and verified assertions for modal prompt and row removal | All 3 frontend tests pass |
+| 4 | Dashboard accessibility & empty-state handling (`client/src/components/StatsDashboard.jsx`) | Added `role="region"` + `aria-label` on stat cards, an accessible `role="note"` empty state when `total === 0`, and fixed a mismatched JSX closing tag | Inspected the diff, verified JSX structure, and ran `npm run test:client` + `npm run build` | Build and all tests pass without regressions |

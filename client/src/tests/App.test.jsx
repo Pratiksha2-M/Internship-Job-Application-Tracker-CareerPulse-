@@ -149,4 +149,102 @@ describe('CareerPulse Frontend', () => {
       expect(screen.getByText('Nova Systems')).toBeInTheDocument();
     });
   });
+
+  it('deletes an application via DeleteConfirmModal', async () => {
+    const sampleApps = [];
+
+    const stats = {
+      total: 0,
+      applied: 0,
+      interview: 0,
+      selected: 0,
+      rejected: 0,
+      internships: 0,
+      jobs: 0,
+      interviewRate: 0,
+      selectionRate: 0,
+    };
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, options = {}) => {
+      const target = String(url);
+      if (target.endsWith('/auth/login')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            token: 'fake-jwt',
+            user: { id: 'u1', name: 'Aarav Patel', email: 'aarav@example.com' },
+          }),
+        };
+      }
+      if (target.endsWith('/auth/me')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            user: { id: 'u1', name: 'Aarav Patel', email: 'aarav@example.com' },
+          }),
+        };
+      }
+      if (target.includes('/applications') && (!options.method || options.method === 'GET')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ applications: sampleApps, stats }),
+        };
+      }
+      if (target.endsWith('/applications') && options.method === 'POST') {
+        const body = JSON.parse(options.body);
+        const created = { _id: 'app-new', ...body };
+        sampleApps.unshift(created);
+        stats.total += 1;
+        stats.applied += 1;
+        return {
+          ok: true,
+          status: 201,
+          json: async () => ({ application: created }),
+        };
+      }
+      if (target.match(/\/applications\/[^/]+$/) && options.method === 'DELETE') {
+        const id = target.split('/').pop();
+        const index = sampleApps.findIndex((a) => a._id === id);
+        if (index !== -1) {
+          sampleApps.splice(index, 1);
+          stats.total -= 1;
+        }
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      return { ok: true, status: 200, json: async () => ({}) };
+    });
+
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.type(screen.getByLabelText('Email Address'), 'aarav@example.com');
+    await user.type(screen.getByLabelText('Password'), 'password123');
+    await user.click(screen.getByRole('button', { name: 'Sign In' }));
+
+    await waitFor(() => expect(screen.getByText('Application Dashboard')).toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: 'Add Application' }));
+
+    const submitButtons = screen.getAllByRole('button', { name: 'Add Application' });
+    await user.click(submitButtons[submitButtons.length - 1]);
+    await user.type(screen.getByLabelText('Company *'), 'Temp App');
+    await user.type(screen.getByLabelText('Role / Position *'), 'Temporary Role');
+    await user.click(submitButtons[submitButtons.length - 1]);
+
+    await waitFor(() => expect(screen.getByText('Temp App')).toBeInTheDocument());
+
+    const deleteButtons = screen.getAllByTitle('Delete application');
+    expect(deleteButtons.length).toBeGreaterThanOrEqual(1);
+    await user.click(deleteButtons[deleteButtons.length - 1]);
+
+    expect(screen.getByText(/Delete Application/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(screen.queryByText('Temp App')).not.toBeInTheDocument());
+  });
 });
